@@ -5,6 +5,8 @@ Interview exercise: Google Cloud Architect (Commit) — Meridian Payments PoC on
 ## Status
 
 - Work started: 2026-12-08 13:53:18 IST (5-hour hard stop applies from this time).
+- Stage 2: all infrastructure in Terraform (bootstrap + poc stacks).
+- Stage 3: application, Cloud Run, CI and documents (README, ASSUMPTIONS).
 
 ## Candidate
 
@@ -23,6 +25,45 @@ Interview exercise: Google Cloud Architect (Commit) — Meridian Payments PoC on
 - Plan first and wait for the user's approval before writing code.
 - Do not commit unless the user asks.
 
-## Architecture decisions
+## Architecture decisions (mine — do not change without asking)
 
-_To be added by the user after the clarification email._
+### Region
+
+- europe-north1 (Finland) — EU (GDPR), Tier 1 Cloud Run pricing, cheapest Cloud SQL tier, closest cheap region to Lithuania; final region pending client answer
+
+### Network
+
+- Custom-mode VPC, NOT the default VPC; one subnet in europe-north1 (/24)
+- Private Google Access and VPC flow logs enabled
+- No ingress firewall rules from the internet (only IAP range 35.235.240.0/20 → 22 if a bastion is ever added)
+
+### Database
+
+- Cloud SQL for PostgreSQL, edition ENTERPRISE, tier db-f1-micro, ZONAL (no HA — PoC cost)
+- Private IP only via Private Service Access; ipv4_enabled = false; ssl_mode = ENCRYPTED_ONLY
+- Automated backups, 7-day retention; random suffix in instance name
+- deletion_protection = false for the PoC only (documented)
+
+### Compute
+
+- Cloud Run v2 with Direct VPC egress (PRIVATE_RANGES_ONLY)
+- min_instances = 0, small max_instances
+- Dedicated service account; public invoker only because /health must be public
+- DB connection with retry + startup probe (Direct VPC egress can delay connections on cold start)
+
+### Secrets & IAM
+
+- Secret Manager: db-password, api-token; app SA gets secretAccessor on these two secrets only
+- api-token value is added out of band, never in Terraform or the repo
+- Least privilege, no owner/editor for service accounts; separate SAs for app and CI
+- <gcp-hr@comm-it.cloud> → roles/viewer on the project
+
+### Terraform & CI
+
+- Remote state in GCS (bootstrap stack: versioning, uniform access, public access prevention)
+- CI: Workload Identity Federation with attribute_condition on this repo; plan on PR with a read-only SA
+- Budget with alerts (50/90/100%) and labels on all resources (env, owner, app)
+
+### Not built in the PoC (documented as production gaps)
+
+- Cloud SQL HA, Load Balancer + Cloud Armor, Cloud NAT, bastion/IAP, VPN to AWS, CMEK
