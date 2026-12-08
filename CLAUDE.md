@@ -5,6 +5,7 @@ Interview exercise: Google Cloud Architect (Commit) — Meridian Payments PoC on
 ## Status
 
 - Work started: 2026-12-08 13:53:18 IST (5-hour hard stop applies from this time).
+- Stage 1: clarifications and assumptions — DONE (13:53:18 → 14:39:34 IST, 46 min).
 - Stage 2: all infrastructure in Terraform (bootstrap + poc stacks).
 - Stage 3: application, Cloud Run, CI and documents (README, ASSUMPTIONS).
 
@@ -67,3 +68,14 @@ Interview exercise: Google Cloud Architect (Commit) — Meridian Payments PoC on
 ### Not built in the PoC (documented as production gaps)
 
 - Cloud SQL HA, Load Balancer + Cloud Armor, Cloud NAT, bastion/IAP, VPN to AWS, CMEK
+
+## AI corrections
+
+### Stage 1
+
+- Do not propose a region in the email; ask only about residency — I choose the region myself by price.
+- Migrations: give our solution (CI-run Cloud Run Job + IAP break-glass), not only the risk.
+- State an explicit API protection position (Load Balancer + Cloud Armor in production).
+- Email wording: "organisations created since 2024", not "new organisations".
+- "Stages" means our work stages, not the tasks in the PDF.
+- ASSUMPTIONS: Q5 without "free trial"; A1 with the region price comparison; new A16 cost control; A10 with DB retry and startup probe.
