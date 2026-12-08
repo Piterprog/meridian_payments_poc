@@ -1,0 +1,54 @@
+# Exercise brief and other documents (not part of the deliverable)
+*.pdf
+
+# Terraform
+.terraform/
+.terraform.lock.hcl.bak
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# GCP service account keys and credentials (never commit long-lived keys)
+*-key.json
+*_key.json
+credentials*.json
+application_default_credentials.json
+
+# Environment / local secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Docker
+.docker/
+*.tar
+
+# AI session logs
+AI_logs/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
