@@ -1,0 +1,16 @@
+# Copy to terraform.tfvars (gitignored) and fill in.
+project_id           = "my-project-id"
+region               = "europe-north1"
+billing_account_id   = "000000-000000-000000"
+budget_amount        = 75
+budget_currency      = "ILS"
+github_repository    = "owner/repo"
+github_repository_id = "000000000"
+github_owner_id      = "000000000"
+reviewer_principal   = "group:reviewers@example.com"
+
+labels = {
+  env   = "poc"
+  owner = "your-name"
+  app   = "meridian-api"
+}
