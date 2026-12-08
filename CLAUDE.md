@@ -6,7 +6,7 @@ Interview exercise: Google Cloud Architect (Commit) — Meridian Payments PoC on
 
 - Work started: 2026-12-08 13:53:18 IST (5-hour hard stop applies from this time).
 - Stage 1: clarifications and assumptions — DONE (13:53:18 → 14:39:34 IST, 46 min).
-- Stage 2: all infrastructure in Terraform (bootstrap + poc stacks).
+- Stage 2: all infrastructure in Terraform (bootstrap + poc stacks) — DONE (14:46:36 → 15:34:42 IST, 48 min).
 - Stage 3: application, Cloud Run, CI and documents (README, ASSUMPTIONS).
 
 ## Candidate
@@ -79,3 +79,8 @@ Interview exercise: Google Cloud Architect (Commit) — Meridian Payments PoC on
 - Email wording: "organisations created since 2024", not "new organisations".
 - "Stages" means our work stages, not the tasks in the PDF.
 - ASSUMPTIONS: Q5 without "free trial"; A1 with the region price comparison; new A16 cost control; A10 with DB retry and startup probe.
+
+### Stage 2
+
+- Reviewer IAM member: `user:` → `group:` for gcp-hr@comm-it.cloud (API error 400); fixed with a `reviewer_principal` variable, no workaround.
+- Wrong plan-file path given for the default VPC destroy; retried with the same approved plan file.
