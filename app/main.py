@@ -6,14 +6,16 @@
 
 Time budget per request (Cloud Run request timeout is 10 s):
   DB_WAIT_S 5 s (waiting for a pooled connection while the pool retries in the background)
-  + DB_STATEMENT_TIMEOUT_MS 2 s + SECRET_TIMEOUT_S 2 s  = 9 s worst case.
+  + DB_STATEMENT_TIMEOUT_MS 2 s + SECRET_TIMEOUT_S 2 s (retry included)  = 9 s worst case.
 """
 
 import json
 import os
 import sys
+import time
 
 from flask import Flask, jsonify
+from google.api_core.exceptions import ServiceUnavailable
 from google.cloud import secretmanager
 from psycopg_pool import ConnectionPool
 
@@ -25,7 +27,9 @@ API_TOKEN_SECRET = os.environ.get("API_TOKEN_SECRET", "api-token")
 
 DB_WAIT_S = 5.0
 DB_STATEMENT_TIMEOUT_MS = 2000
-SECRET_TIMEOUT_S = 2.0
+SECRET_TIMEOUT_S = 2.0  # whole secret step, the retry included
+SECRET_RETRY_BACKOFF_S = 0.1
+SECRET_MIN_RETRY_S = 0.3  # do not start a retry with less time than this left
 
 
 def log(severity: str, message: str, **fields) -> None:
@@ -77,15 +81,31 @@ def check_db() -> str:
 
 
 def check_secret() -> str:
+    """Read the token within SECRET_TIMEOUT_S in total, retries included.
+
+    With cpu_idle the instance gets no CPU between requests, and the idle gRPC channel to
+    Secret Manager can be reset ("Stream removed", UNAVAILABLE). That one error is retried
+    once, inside the same deadline. Real failures (NotFound, PermissionDenied, a disabled
+    version, DeadlineExceeded) are not retried and report "error" at once.
+    """
     name = f"projects/{PROJECT_ID}/secrets/{API_TOKEN_SECRET}/versions/latest"
+    deadline = time.monotonic() + SECRET_TIMEOUT_S
     try:
-        response = secrets_client().access_secret_version(
-            request={"name": name}, retry=None, timeout=SECRET_TIMEOUT_S
-        )
-        return "ok" if response.payload.data else "error"
+        for attempt in (1, 2):
+            remaining = deadline - time.monotonic()
+            try:
+                response = secrets_client().access_secret_version(
+                    request={"name": name}, retry=None, timeout=remaining
+                )
+                return "ok" if response.payload.data else "error"
+            except ServiceUnavailable as exc:
+                if attempt == 2 or deadline - time.monotonic() < SECRET_MIN_RETRY_S:
+                    raise
+                log("WARNING", "secret read UNAVAILABLE, retrying once", error=str(exc))
+                time.sleep(SECRET_RETRY_BACKOFF_S)
     except Exception as exc:  # noqa: BLE001
         log("ERROR", "secret check failed", error_type=type(exc).__name__, error=str(exc))
-        return "error"
+    return "error"
 
 
 app = Flask(__name__)
