@@ -7,7 +7,7 @@ Interview exercise: Google Cloud Architect (Commit) — Meridian Payments PoC on
 - Work started: 2026-12-08 13:53:18 IST (5-hour hard stop applies from this time).
 - Stage 1: clarifications and assumptions — DONE (13:53:18 → 14:39:34 IST, 46 min).
 - Stage 2: all infrastructure in Terraform (bootstrap + poc stacks) — DONE (14:46:36 → 15:34:42 IST, 48 min).
-- Stage 3: application, Cloud Run, CI and documents (README, ASSUMPTIONS).
+- Stage 3: application, Cloud Run, CI and documents (README, ASSUMPTIONS) — DONE (15:42:51 → 16:41:01 IST, 58 min). Total: 2 h 48 min; final redeploy by the user.
 
 ## Candidate
 
@@ -84,3 +84,12 @@ Interview exercise: Google Cloud Architect (Commit) — Meridian Payments PoC on
 
 - Reviewer IAM member: `user:` → `group:` for gcp-hr@comm-it.cloud (API error 400); fixed with a `reviewer_principal` variable, no workaround.
 - Wrong plan-file path given for the default VPC destroy; retried with the same approved plan file.
+
+### Stage 3
+
+- DB retry (~15 s) did not fit the 10 s request timeout; budget now 5 + 2 + 2 = 9 s.
+- A10 had to be rewritten for the TCP startup probe, not extended with a new row.
+- A PR from main would have carried 3 unpushed commits: push main first, PR with one commit only.
+- Do not rewrite the default VPC history after the fact; A17 is enough.
+- README teardown order was wrong (bucket emptied before bootstrap destroy); caught and fixed by me.
+- Flask `jsonify` sorted the keys; fixed with `app.json.sort_keys = False` to keep the contract order.
