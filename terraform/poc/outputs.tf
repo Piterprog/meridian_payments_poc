@@ -33,6 +33,14 @@ output "secret_ids" {
   }
 }
 
+output "service_url" {
+  value = google_cloud_run_v2_service.api.uri
+}
+
+output "health_url" {
+  value = "${google_cloud_run_v2_service.api.uri}/health"
+}
+
 output "app_service_account" {
   value = google_service_account.app.email
 }

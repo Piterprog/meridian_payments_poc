@@ -50,6 +50,17 @@ variable "db_user" {
   default     = "app"
 }
 
+variable "image_tag" {
+  description = "Short git SHA of the image to deploy (output of scripts/build_and_push.sh). Also reported as `commit` by /health."
+  type        = string
+}
+
+variable "candidate_name" {
+  description = "Value of the `candidate` field in /health."
+  type        = string
+  default     = "Piter Kononihin"
+}
+
 variable "db_password_version" {
   description = "Bump to rotate the DB password: the SQL user and the db-password secret are updated together."
   type        = string

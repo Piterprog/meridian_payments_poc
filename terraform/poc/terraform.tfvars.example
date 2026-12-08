@@ -7,3 +7,6 @@ labels = {
   owner = "your-name"
   app   = "meridian-api"
 }
+
+# Set to the image_tag printed by scripts/build_and_push.sh
+image_tag = "0000000"
