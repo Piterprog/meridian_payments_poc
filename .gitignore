@@ -44,9 +44,6 @@ venv/
 .docker/
 *.tar
 
-# AI session logs
-AI_logs/
-
 # OS / editor
 .DS_Store
 .idea/

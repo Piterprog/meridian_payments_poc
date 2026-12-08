@@ -167,7 +167,7 @@ The full session log is in `AI_logs/`.
 
 **How I checked:**
 
-- read every plan before apply;
+- approved every apply;
 - checked the DB password is not in state or plan files;
 - tested the app locally with Postgres;
 - stopped the database and disabled the secret on the live service;
